@@ -38,17 +38,15 @@
                     <select id="category" name="category">
                         <option value="" disabled selected>Select One</option>
 
-                        <?php
-                        foreach ($categories as $cat) {
-                            echo "<option value=\"" . htmlspecialchars($cat) . "\"";
-
-                            if (isset($category) && $category === $cat) {
-                                echo " selected";
-                            }
-
-                            echo ">" . htmlspecialchars($cat) . "</option>";
-                        }
+                        <?php foreach ($categories as $cat):
+                            $catValue = is_array($cat) ? ($cat['category'] ?? '') : (string) $cat;
+                            if ($catValue === '') continue;
                         ?>
+                            <option value="<?= htmlspecialchars($catValue) ?>"
+                                <?= (isset($category) && $category === $catValue) ? ' selected' : '' ?>>
+                                <?= htmlspecialchars($catValue) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
@@ -63,23 +61,23 @@
                     <select id="format" name="format">
                         <option value="" disabled selected>Select One</option>
 
-                        <?php
-                        foreach ($formats as $category => $optgroups) {
-                            echo "<optgroup label=\"" . htmlspecialchars($category) . "\">";
-
-                            foreach ($optgroups as $optgroup) {
-                                echo "<option value=\"" . htmlspecialchars($optgroup) . "\"";
-
-                                if (isset($format) && $format == $optgroup) {
-                                    echo " selected";
-                                }
-
-                                echo ">" . htmlspecialchars($optgroup) . "</option>";
-                            }
-
-                            echo "</optgroup>";
-                        }
+                        <?php foreach ($formats as $formatCategory => $formatOptions):
+                            if (!is_array($formatOptions)) continue;
                         ?>
+                            <optgroup label="<?= htmlspecialchars((string) $formatCategory) ?>">
+                                <?php foreach ($formatOptions as $formatOption):
+                                    $formatValue = is_array($formatOption)
+                                        ? ($formatOption['format'] ?? '')
+                                        : (string) $formatOption;
+                                    if ($formatValue === '') continue;
+                                ?>
+                                    <option value="<?= htmlspecialchars($formatValue) ?>"
+                                        <?= (isset($format) && $format === $formatValue) ? ' selected' : '' ?>>
+                                        <?= htmlspecialchars($formatValue) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
@@ -88,22 +86,23 @@
                     <select id="genre" name="genre">
                         <option value="" disabled selected>Select One</option>
 
-                        <?php
-                        foreach ($genres as $category => $options) {
-                            echo "<optgroup label=\"$category\">";
-                            foreach ($options as $option) {
-                                echo "<option value=\"$option\"";
-
-                                if (isset($genre) && $genre == $option) {
-                                    echo " selected";
-                                }
-
-                                echo ">$option</option>";
-                            }
-
-                            echo "</optgroup>";
-                        }
+                        <?php foreach ($genres as $genreCategory => $genreOptions):
+                            if (!is_array($genreOptions)) continue;
                         ?>
+                            <optgroup label="<?= htmlspecialchars((string) $genreCategory) ?>">
+                                <?php foreach ($genreOptions as $genreOption):
+                                    $genreValue = is_array($genreOption)
+                                        ? ($genreOption['genre'] ?? '')
+                                        : (string) $genreOption;
+                                    if ($genreValue === '') continue;
+                                ?>
+                                    <option value="<?= htmlspecialchars($genreValue) ?>"
+                                        <?= (isset($genre) && $genre === $genreValue) ? ' selected' : '' ?>>
+                                        <?= htmlspecialchars($genreValue) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 

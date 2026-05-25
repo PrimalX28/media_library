@@ -3,9 +3,7 @@
 namespace App\Service;
 
 use App\Contract\FormatRepositoryInterface;
-
 use App\Repository\FormatRepository;
-
 use Database;
 
 class FormatService
@@ -14,7 +12,6 @@ class FormatService
 
     public function __construct(?FormatRepositoryInterface $repo = null)
     {
-        // Create default repository if none is provided
         if ($repo === null) {
             $db = Database::getConnection();
             $repo = new FormatRepository($db);
@@ -23,21 +20,60 @@ class FormatService
         $this->repo = $repo;
     }
 
-    // Get format dropdown data
-    function format_array($category = null)
+    public function format_array($category = null): array
     {
-        return $this->repo->getFormatDropDown($category);
+        return $this->groupByCategory(
+            $this->repo->getFormatDropDown($category),
+            'format'
+        );
     }
 
-    // Get category dropdown data
-    function category_drop_down()
+    public function category_drop_down(): array
     {
-        return $this->repo->getCategoryDropDown();
+        $rows = $this->repo->getCategoryDropDown();
+
+        if (empty($rows)) {
+            return ['books', 'movies', 'music'];
+        }
+
+        $categories = [];
+        foreach ($rows as $row) {
+            $value = is_array($row) ? ($row['category'] ?? null) : $row;
+            if ($value !== null && $value !== '') {
+                $categories[] = (string) $value;
+            }
+        }
+
+        return $categories ?: ['books', 'movies', 'music'];
     }
 
-    // Get genres dropdown data
-    function genres_array($category = null)
+    public function genres_array($category = null): array
     {
-        return $this->repo->getGenresDropDown($category);
+        return $this->groupByCategory(
+            $this->repo->getGenresDropDown($category),
+            'genre'
+        );
+    }
+
+    private function groupByCategory(array $rows, string $valueKey): array
+    {
+        $grouped = [];
+
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $category = $row['category'] ?? 'other';
+            $value = $row[$valueKey] ?? null;
+
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $grouped[$category][] = (string) $value;
+        }
+
+        return $grouped;
     }
 }

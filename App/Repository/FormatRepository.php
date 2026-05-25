@@ -32,11 +32,10 @@ class FormatRepository extends BaseRepository implements FormatRepositoryInterfa
         );
     }
 
-    public function getCategoryDropDown(?string $category = null): array
+    public function getCategoryDropDown(): array
     {
         return $this->fetchAll(
-            'CALL sp_get_formats_by_category(?)',
-            [$category]
+            'SELECT DISTINCT LOWER(category) AS category FROM view_catalog ORDER BY category'
         );
     }
 

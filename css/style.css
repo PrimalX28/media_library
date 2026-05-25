@@ -38,15 +38,13 @@ a img {
 
 .page-container {
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
 }
 
 .content {
-    width: 100%;
-}
-
-main#content {
-    display: block;
-    width: 100%;
+    flex: 1;
 }
 
 .wrapper {
@@ -67,9 +65,9 @@ main#content {
 
 .section.page {
     padding-top: 50px;
-    padding-bottom: 80px;
-    min-height: auto;
-    overflow: visible;
+    padding-bottom: 50px;
+    min-height: 60vh;
+    
 }
 
 /* =========================
@@ -188,7 +186,7 @@ main#content {
 .btn-auth-outline {
     color: #fff;
     border: 2px solid #fff;
-    background: transparent;
+    background: transparent
 }
 
 .btn-auth-outline:hover,
@@ -199,7 +197,7 @@ main#content {
 
 .btn-auth-solid {
     color: #ef7d7d;
-    background: red;
+    background: #fff;
     border: 2px solid #fff;
 }
 
@@ -326,14 +324,9 @@ main#content {
    FORMS
    ========================= */
 
-.suggest-page .wrapper {
-    overflow: visible;
-}
-
 .suggest-form {
     max-width: 500px;
     margin: 30px auto;
-    overflow: visible;
 }
 
 .form-group {
@@ -348,18 +341,12 @@ main#content {
 }
 
 .form-group input,
-.form-group textarea,
-.form-group select {
-    display: block;
+.form-group textarea {
     width: 100%;
-    min-height: 42px;
-    padding: 10px 12px;
+    padding: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
     font-size: 14px;
-    line-height: 1.4;
-    background: #fff;
-    appearance: auto;
 }
 
 .form-group textarea {
@@ -454,7 +441,6 @@ main#content {
     margin-top: 6px;
     font-size: 15px;
     font-weight: bold;
-    
 }
 
 .auth-message {
@@ -574,6 +560,31 @@ main#content {
     font-weight: bold;
     border-radius: 3px;
     cursor: pointer;
+}
+
+/* Suggest page only */
+.suggest-page.section.page {
+    min-height: auto;
+    overflow: visible;
+    padding-bottom: 80px;
+}
+
+.suggest-page .suggest-form {
+    overflow: visible;
+}
+
+.suggest-page .form-group input,
+.suggest-page .form-group textarea,
+.suggest-page .form-group select {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    line-height: 1.4;
+}
+
+.suggest-page .form-group select {
+    padding: 10px 12px;
+    background: #fff;
 }
 
 
