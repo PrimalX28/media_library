@@ -1,35 +1,48 @@
 <?php
-//System Path(for php)
+namespace App\Inc;
+use PDO;
+use PDOException;
 if (!defined('BASE_PATH')) {
     define('BASE_PATH', dirname(__DIR__));
 }
 
-// browser path (for css, js, images)
 if (!defined('BASE_URL')) {
-    define('BASE_URL', '/MediaLibrary-MVC-');
+    define('BASE_URL', '/MVC-MediaLibrary');
 }
+
 class Database
 {
     private static ?PDO $connection = null;
-    private static string $host = 'localhost';
-    private static string $dbname = 'database01';
-    private static string $user = 'root';
-    private static string $pass = '';
 
     public static function getConnection(): PDO
     {
-        if (self::$connection === null) {//self means same class=> if there is no previous ,i will create
-            self::$connection = new PDO(//PDO driver/bridge from code to database
-                "mysql:host=" . self::$host . ";dbname=" . self::$dbname . ";charset=utf8",
-                self::$user,//CREATE CONNECTION = CREATE RESOURCES
-                self::$pass,
-                [//how u 
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,//if error return error
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC//when we pull data we will return associated arr
-                ]
-            );
+        if (self::$connection === null) {
+
+            $host = '127.0.0.1';
+            $port = '3307';
+            $dbname = 'database01';
+            $user = 'root';
+            $pass = '';
+
+            try {
+                $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8";
+
+                self::$connection = new PDO(
+                    $dsn,
+                    $user,
+                    $pass,
+                    [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES => false
+                    ]
+                );
+
+            } catch (PDOException $e) {
+                die('Database Connection Failed: ' . $e->getMessage());
+            }
         }
 
-        return self::$connection;//otherwise use created resource
+        return self::$connection;
     }
 }

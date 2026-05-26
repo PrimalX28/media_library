@@ -13,27 +13,41 @@ class UserController
         $this->service = $service;
     }
 
-    public function showLogin(?string $error = null)
+    public function showLogin(array $errors = [])
     {
         require BASE_PATH . '/view/auth/login.php';
     }
 
-    public function showRegister(?string $error = null)
+    public function showRegister(array $errors = [])
     {
         require BASE_PATH . '/view/auth/register.php';
     }
 
     public function login()
     {
-        $result = $this->service->login($_POST['email'] ?? '', $_POST['password'] ?? '');
+        $result = $this->service->login(
+            $_POST['email'] ?? '',
+            $_POST['password'] ?? ''
+        );
 
-        if (isset($result['error'])) {
+        if (!empty($result['errors'])) {
+            $error = implode(' ', $result['errors']);
+            require BASE_PATH . '/view/auth/login.php';
+            return;
+        }
+
+        if (!empty($result['error'])) {
             $error = $result['error'];
             require BASE_PATH . '/view/auth/login.php';
             return;
         }
 
-        header('Location: ' . BASE_URL . '/Public/index.php?page=catalog');
+        header(
+            'Location:' .
+            BASE_URL .
+            '/Public/index.php?page=catalog'
+        );
+
         exit;
     }
 
@@ -45,20 +59,34 @@ class UserController
             $_POST['password'] ?? ''
         );
 
-        if (isset($result['error'])) {
-            $error = $result['error'];
+        if (isset($result['errors'])) {
+
+            $errors = $result['errors'];
+
             require BASE_PATH . '/view/auth/register.php';
+
             return;
         }
 
-        header('Location: ' . BASE_URL . '/Public/index.php?page=login');
+        header(
+            'Location:' .
+            BASE_URL .
+            '/Public/index.php?page=login'
+        );
+
         exit;
     }
 
     public function logout()
     {
         $this->service->logout();
-        header('Location: ' . BASE_URL . '/Public/index.php?page=login');
+
+        header(
+            'Location:' .
+            BASE_URL .
+            '/Public/index.php?page=login'
+        );
+
         exit;
     }
 }

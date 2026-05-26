@@ -3,53 +3,186 @@
 namespace App\Service;
 
 use App\Contract\UserRepositoryInterface;
+use App\Service\UserValidator;
+use App\Model\User;
 
 class UserService
 {
     private UserRepositoryInterface $userRepo;
+    private UserValidator $validator;
 
-    public function __construct(UserRepositoryInterface $userRepo)
-    {
+    public function __construct(
+        UserRepositoryInterface $userRepo,
+        UserValidator $validator
+    ) {
         $this->userRepo = $userRepo;
+        $this->validator = $validator;
     }
 
-    public function register($name, $email, $password)
-    {
-        if ($this->userRepo->findByEmail($email)) {
-            return ['error' => 'Email already exists'];
-        }
+    // public function register(
+    //     string $name,
+    //     string $email,
+    //     string $password
+    // ): array {
+    public function register(
+    string $name,
+    string $email,
+    string $password
+): array {
 
-        $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+    $data = [
+        'name' => $name,
+        'email' => $email,
+        'password' => $password
+    ];
 
-        $this->userRepo->create([
-            'name' => $name,
-            'email' => $email,
-            'password' => $hashedPassword
-        ]);
+    $errors = $this->validator->validate(
+        $data,
+        User::rules()
+    );
 
-        return ['success' => true];
+    if (!empty($errors)) {
+        return [
+            'errors' => $errors
+        ];
     }
 
-    public function login($email, $password)
-    {
-        $user = $this->userRepo->findByEmail($email);
+    $this->userRepo->create([
+        'name' => $name,
+        'email' => $email,
+        'password' => password_hash(
+            $password,
+            PASSWORD_BCRYPT
+        )
+    ]);
 
-        if (!$user) {
-            return ['error' => 'User not found'];
-        }
+    return [
+        'success' => true
+    ];
+}
 
-        if (!password_verify($password, $user['password'])) {
-            return ['error' => 'Invalid password'];
-        }
+    //     $errors = $this->validator->validateRegister(
+    //         $name,
+    //         $email,
+    //         $password
+    //     );
 
-        $_SESSION['user'] = $user;
+    //     if (!empty($errors)) {
+    //         return [
+    //             'errors' => $errors
+    //         ];
+    //     }
 
-        return ['success' => true];
+    //     $hashedPassword = password_hash(
+    //         $password,
+    //         PASSWORD_BCRYPT
+    //     );
+
+    //     $this->userRepo->create([
+    //         'name' => $name,
+    //         'email' => $email,
+    //         'password' => $hashedPassword
+    //     ]);
+
+    //     return [
+    //         'success' => true
+    //     ];
+    // }
+
+//     public function login(
+//         string $email,
+//         string $password
+//     ): array {
+
+//         $errors = $this->validator->validateLogin(
+//             $email,
+//             $password
+//         );
+
+//         if (!empty($errors)) {
+//             return [
+//                 'errors' => $errors
+//             ];
+//         }
+
+//         $user = $this->userRepo->findByEmail($email);
+
+//         if (!$user) {
+//             return [
+//                 'error' => 'User not found'
+//             ];
+//         }
+
+//         if (!password_verify(
+//             $password,
+//             $user['password']
+//         )) {
+//             return [
+//                 'error' => 'Invalid password'
+//             ];
+//         }
+
+//         $_SESSION['user'] = $user;
+
+//         return [
+//             'success' => true
+//         ];
+//     }
+
+//     public function logout(): void
+//     {
+//         unset($_SESSION['user']);
+//         session_destroy();
+//     }
+// }
+public function login(
+    string $email,
+    string $password
+): array {
+
+    $data = [
+        'email' => $email,
+        'password' => $password
+    ];
+
+    $errors = $this->validator->validate(
+        $data,
+        User::loginRules()
+    );
+
+    if (!empty($errors)) {
+        return [
+            'errors' => $errors
+        ];
     }
 
-    public function logout()
-    {
-        unset($_SESSION['user']);
-        session_destroy();
+    $user = $this->userRepo->findByEmail($email);
+
+    if (!$user) {
+        return [
+            'errors' => [
+                'email' => 'User not found'
+            ]
+        ];
     }
+
+    if (
+        !password_verify(
+            $password,
+            $user['password']
+        )
+    ) {
+        return [
+            'errors' => [
+                'password' => 'Invalid password'
+            ]
+        ];
+    }
+
+    $_SESSION['user'] = $user;
+
+    return [
+        'success' => true
+    ];
+}
 }

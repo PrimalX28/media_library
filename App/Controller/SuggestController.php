@@ -109,20 +109,37 @@ class SuggestController
         $email_body .= "Year: {$data['year']}\n";
         $email_body .= "Details:\n{$data['details']}\n";
 
-        // Configure PHPMailer
+        // Configure PHPMailer (use environment settings with safe defaults)
         $mail = new PHPMailer(true);
 
         $mail->isSMTP();
-        $mail->Host = $_ENV['MAIL_HOST'];
-        $mail->Port = $_ENV['MAIL_PORT'];
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-        $mail->SMTPAuth   = true;
+        $mail->Host = $_ENV['MAIL_HOST'] ?? 'localhost';
+        $mail->Port = isset($_ENV['MAIL_PORT']) ? (int)$_ENV['MAIL_PORT'] : 587;
 
-        $mail->Username = $_ENV['MAIL_USERNAME'];
-        $mail->Password = $_ENV['MAIL_PASSWORD'];
+        $enc = strtolower($_ENV['MAIL_ENCRYPTION'] ?? '');
+        if ($enc === 'ssl') {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+        } elseif ($enc === 'tls' || $enc === 'starttls') {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        }
 
-        // Set sender and receiver
-        $mail->setFrom($_ENV['MAIL_FROM_EMAIL'], $_ENV['MAIL_FROM_NAME']);
+        $mail->SMTPAuth = !empty($_ENV['MAIL_USERNAME']);
+        $mail->Username = $_ENV['MAIL_USERNAME'] ?? '';
+        $mail->Password = $_ENV['MAIL_PASSWORD'] ?? '';
+
+        // Allow self-signed certs for local/dev environments
+        $mail->SMTPOptions = [
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+                'allow_self_signed' => true,
+            ],
+        ];
+
+        // Set sender and receiver (fall back to sensible defaults)
+        $fromEmail = $_ENV['MAIL_FROM_EMAIL'] ?? $_ENV['MAIL_FROM_ADDRESS'] ?? '';
+        $fromName = $_ENV['MAIL_FROM_NAME'] ?? 'Media Library';
+        $mail->setFrom($fromEmail, $fromName);
         $mail->addReplyTo($data['email'], $data['name']);
         $mail->addAddress($_ENV['MAIL_FROM_EMAIL']);
 

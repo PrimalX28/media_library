@@ -5,7 +5,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 session_start();
-
+use App\Inc\Database;
 use App\Inc\Auth;
 
 use App\Controller\ApiCatalogController;
@@ -14,56 +14,83 @@ use App\Controller\ApiUserController;
 use App\Controller\CatalogController;
 use App\Controller\DetailsController;
 use App\Controller\SuggestController;
-use App\Repository\UserRepository;
-use App\Service\UserService;
 use App\Controller\UserController;
 
+use App\Repository\UserRepository;
 use App\Repository\CatalogRepository;
 use App\Repository\FormatRepository;
 
+use App\Service\UserService;
+use App\Service\UserValidator;
 use App\Service\CatalogService;
 use App\Service\FormatService;
 
-define('BASE_PATH', dirname(__DIR__)); //project directory name(path)(untill MVC)
+define('BASE_PATH', dirname(__DIR__));
 
-// loading fles
+/* Load files */
 require_once BASE_PATH . '/vendor/autoload.php';
 require_once BASE_PATH . '/App/Inc/Database.php';
 require_once BASE_PATH . '/App/Inc/CustomPath.php';
 
-//loading environment variables for .env
+/* Load environment variables */
 use Dotenv\Dotenv;
+
 $dotenv = Dotenv::createImmutable(dirname(__DIR__));
 $dotenv->load();
 
-/*BUILD SHARED OBJECTS*/
+/* BUILD SHARED OBJECTS */
 
 $db = Database::getConnection();
 
 /* Repositories */
 $catalogRepo = new CatalogRepository($db);
-$formatRepo  = new FormatRepository($db);
+$formatRepo = new FormatRepository($db);
 
 /* Services */
 $catalogService = new CatalogService($catalogRepo);
-$formatService  = new FormatService($formatRepo);
+$formatService = new FormatService($formatRepo);
 
-$catalogController = new CatalogController($catalogService);
-$detailsController = new detailsController($catalogService);
+/* Controllers */
+$catalogController = new CatalogController(
+    $catalogService
+);
 
-//Api
-$apiCatalogController = new ApiCatalogController($catalogService);
-$apiDetailsController = new ApiDetailsController($catalogService);
+$detailsController = new DetailsController(
+    $catalogService
+);
+
+/* API Controllers */
+$apiCatalogController = new ApiCatalogController(
+    $catalogService
+);
+
+$apiDetailsController = new ApiDetailsController(
+    $catalogService
+);
 
 /* USER SYSTEM */
-$userRepo = new UserRepository($db);
-$userService = new UserService($userRepo);
-$userController = new UserController($userService);
-$apiUserController = new ApiUserController($userService);
 
-/*ROUTING */
-//if url has page use it
-//otherwise use home
+$userRepo = new UserRepository($db);
+
+$userValidator = new UserValidator(
+    $userRepo
+);
+
+$userService = new UserService(
+    $userRepo,
+    $userValidator
+);
+
+$userController = new UserController(
+    $userService
+);
+
+$apiUserController = new ApiUserController(
+    $userService
+);
+
+/* ROUTING */
+
 $page = $_GET['page'] ?? 'home';
 
 $protectedPages = [
@@ -76,8 +103,6 @@ $protectedPages = [
 if (in_array($page, $protectedPages)) {
     Auth::requireLogin();
 }
-//manual resourcebundle_get_error_code
-//decide which controller/method should run
 
 switch ($page) {
 
@@ -86,7 +111,10 @@ switch ($page) {
         break;
 
     case 'suggest':
-        $controller = new SuggestController($formatService);
+        $controller = new SuggestController(
+            $formatService
+        );
+
         $controller->index();
         break;
 
@@ -94,9 +122,8 @@ switch ($page) {
         $catalogController->index();
         break;
 
-    /* 
-    Api for catalog, details
-    */
+    /* API routes */
+
     case 'api-catalog':
         $apiCatalogController->index();
         break;
@@ -105,9 +132,8 @@ switch ($page) {
         $apiDetailsController->show();
         break;
 
-    /* 
-    login and register route
-    */
+    /* Authentication routes */
+
     case 'login':
         $userController->showLogin();
         break;
@@ -128,7 +154,8 @@ switch ($page) {
         $userController->logout();
         break;
 
-    //API Auth Routes
+    /* API auth routes */
+
     case 'api-login':
         $apiUserController->login();
         break;
@@ -145,4 +172,3 @@ switch ($page) {
         $userController->showLogin();
         break;
 }
-
